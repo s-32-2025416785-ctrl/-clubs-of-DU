@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DU Club Recruitment</title>
+<meta name="description" content="Recruitment deadlines, eligibility and selection process for University of Dhaka clubs, all in one place.">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Hind+Siliguri:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F2F5F4;--surface:#fff;--ink:#16221E;--muted:#5B6B65;--line:#D5DDD9;--green:#006A4E;--red:#C8283D;--on-green:#fff}
+@media (prefers-color-scheme:dark){:root{--bg:#0F1613;--surface:#16211C;--ink:#E8EFEC;--muted:#93A39C;--line:#26332D;--green:#3DBE96;--red:#FF6B7D;--on-green:#0F1613}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 "Hind Siliguri",system-ui,sans-serif}
+.wrap{max-width:720px;margin:0 auto;padding:28px 16px 48px}
+h1{font:800 clamp(30px,8vw,44px)/1.05 "Bricolage Grotesque",sans-serif;margin:0 0 8px;letter-spacing:-.02em}
+.sub{color:var(--muted);margin:0 0 20px}
+.tools{display:grid;gap:12px;margin-bottom:16px}
+input[type=search]{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font:inherit}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{padding:6px 14px;border:1px solid var(--line);border-radius:99px;background:var(--surface);color:var(--ink);font:500 14px "Hind Siliguri",sans-serif;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--green);border-color:var(--green);color:var(--on-green)}
+.row2{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;color:var(--muted);font-size:14px}
+.row2 label{display:flex;align-items:center;gap:8px;cursor:pointer}
+.item{display:grid;grid-template-columns:76px 1fr;gap:14px;padding:16px 0;border-top:1px solid var(--line)}
+.days{text-align:center;align-self:start;border-radius:6px;padding:8px 4px;background:var(--surface);border:1px solid var(--line)}
+.days b{display:block;font:800 30px/1 "Bricolage Grotesque",sans-serif;color:var(--green)}
+.days span{font-size:12px;color:var(--muted)}
+.days.soon b{color:var(--red)}
+.days.soonopen b{color:var(--muted)}
+.days.closed b{color:var(--muted);font-size:18px;padding:6px 0}
+.item h2{font:600 19px/1.25 "Bricolage Grotesque",sans-serif;margin:0 0 2px}
+.org{margin:0 0 8px;color:var(--muted);font-size:15px}
+dl{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;margin:0 0 10px;font-size:15px}
+dt{color:var(--muted)}dd{margin:0}
+.foot{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.ver{font-size:13px;color:var(--muted)}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.btn{display:inline-block;padding:8px 16px;border-radius:8px;background:var(--green);color:var(--on-green);text-decoration:none;font-weight:600;font-size:15px;border:1px solid var(--green)}
+.btn.ghost{background:none;color:var(--green)}
+.btn:focus-visible,.chip:focus-visible,input:focus-visible{outline:3px solid var(--green);outline-offset:2px}
+.empty{padding:32px 0;color:var(--muted);border-top:1px solid var(--line)}
+.submit{margin-top:28px;padding:18px;border:1px dashed var(--line);border-radius:8px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.submit p{margin:0;max-width:34ch}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <h1>DU Club Recruitment</h1>
+  <p class="sub">Which University of Dhaka clubs are recruiting, when it closes, who can join and how they select.</p>
+
+  <div class="tools">
+    <input type="search" id="q" placeholder="Search by club name or topic" aria-label="Search clubs">
+    <div class="chips" id="chips"></div>
+    <div class="row2">
+      <span id="count"></span>
+      <label><input type="checkbox" id="showClosed"> Show closed</label>
+    </div>
+  </div>
+
+  <div id="list" aria-live="polite">Loading…</div>
+
+  <div class="submit">
+    <p>Is your club missing, or is a date wrong?</p>
+    <a class="btn ghost" id="submit" href="#" target="_blank" rel="noopener">Send the details</a>
+  </div>
+</main>
+
+<script>
+// CHANGE THIS to your GitHub username/repo so the submit button opens your Issues page
+const REPO = "YOUR-USERNAME/YOUR-REPO";
+
+const $ = id => document.getElementById(id);
+const state = { q: "", cat: "All", closed: false };
+let items = [];
+
+const body = encodeURIComponent(
+`Club name:
+Category (Business / Debate / Cultural / Tech / Volunteer / Media / Sports / Other):
+Recruitment opens (YYYY-MM-DD):
+Recruitment deadline (YYYY-MM-DD):
+Who can join (department, batch, year):
+Selection process (form, written test, interview):
+Membership fee:
+Application form link:
+Facebook page link:
+Where did you see this (post link, poster, etc.):`);
+$("submit").href = `https://github.com/${REPO}/issues/new?title=${encodeURIComponent("Club recruitment: ")}&body=${body}`;
+
+function daysFrom(dateStr) {
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  return Math.round((new Date(dateStr + "T00:00:00") - today) / 864e5);
+}
+const fmt = s => new Date(s + "T00:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+const isClosed = c => daysFrom(c.deadline) < 0;
+const notOpenYet = c => c.opens && daysFrom(c.opens) > 0;
+
+function el(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text !== undefined) e.textContent = text;
+  return e;
+}
+
+function link(text, href, ghost) {
+  const a = el("a", "btn" + (ghost ? " ghost" : ""), text);
+  a.href = href; a.target = "_blank"; a.rel = "noopener";
+  return a;
+}
+
+function card(c) {
+  const d = daysFrom(c.deadline);
+  const box = el("article", "item");
+  let badge;
+  if (d < 0) { badge = el("div", "days closed"); badge.append(el("b", "", "Closed")); }
+  else if (notOpenYet(c)) {
+    const o = daysFrom(c.opens);
+    badge = el("div", "days soonopen");
+    badge.append(el("b", "", String(o)), el("span", "", o === 1 ? "day to open" : "days to open"));
+  } else {
+    badge = el("div", "days" + (d <= 7 ? " soon" : ""));
+    badge.append(el("b", "", d === 0 ? "Today" : String(d)), el("span", "", d === 0 ? "last day" : d === 1 ? "day left" : "days left"));
+  }
+
+  const main = el("div");
+  main.append(el("h2", "", c.name), el("p", "org", c.tagline || ""));
+  const dl = el("dl");
+  [["Opens", c.opens && notOpenYet(c) ? fmt(c.opens) : ""], ["Deadline", fmt(c.deadline)], ["Who can join", c.eligibility],
+   ["Selection", c.process], ["Fee", c.fee], ["Category", c.category]]
+    .filter(r => r[1]).forEach(r => dl.append(el("dt", "", r[0]), el("dd", "", r[1])));
+  const foot = el("div", "foot");
+  foot.append(el("span", "ver", c.last_verified ? "Verified " + fmt(c.last_verified) : ""));
+  const acts = el("div", "acts");
+  if (c.form_link && d >= 0 && !notOpenYet(c)) acts.append(link("Apply", c.form_link));
+  if (c.facebook) acts.append(link("Facebook page", c.facebook, true));
+  foot.append(acts);
+  main.append(dl, foot);
+  box.append(badge, main);
+  return box;
+}
+
+function render() {
+  const q = state.q.toLowerCase();
+  const rows = items.filter(c =>
+    (state.cat === "All" || c.category === state.cat) &&
+    (state.closed || !isClosed(c)) &&
+    (!q || [c.name, c.tagline, c.category, c.eligibility].join(" ").toLowerCase().includes(q)));
+  rows.sort((a, b) => {
+    const da = daysFrom(a.deadline), db = daysFrom(b.deadline);
+    if ((da < 0) !== (db < 0)) return da < 0 ? 1 : -1;
+    return da < 0 ? db - da : da - db;
+  });
+  const open = items.filter(c => !isClosed(c) && !notOpenYet(c)).length;
+  $("count").textContent = `${open} recruiting now`;
+  const list = $("list");
+  list.replaceChildren();
+  if (!rows.length) list.append(el("div", "empty", "No clubs match. Clear the search, pick another category, or tick Show closed."));
+  rows.forEach(c => list.append(card(c)));
+}
+
+function setupChips() {
+  const cats = ["All", ...new Set(items.map(c => c.category).filter(Boolean))];
+  cats.forEach(t => {
+    const b = el("button", "chip", t);
+    b.type = "button";
+    b.setAttribute("aria-pressed", t === state.cat);
+    b.onclick = () => {
+      state.cat = t;
+      [...$("chips").children].forEach(x => x.setAttribute("aria-pressed", x.textContent === t));
+      render();
+    };
+    $("chips").append(b);
+  });
+}
+
+$("q").oninput = e => { state.q = e.target.value; render(); };
+$("showClosed").onchange = e => { state.closed = e.target.checked; render(); };
+
+fetch("data.json")
+  .then(r => r.json())
+  .then(d => { items = d; setupChips(); render(); })
+  .catch(() => { $("list").textContent = "Couldn't load data.json. Check that it sits next to index.html and is valid JSON."; });
+</script>
+</body>
+</html>
