@@ -1,0 +1,54 @@
+[
+  {
+    "name": "SAMPLE: DU Business Club",
+    "tagline": "Case competitions, workshops and industry talks",
+    "category": "Business",
+    "opens": "2026-12-15",
+    "deadline": "2027-01-10",
+    "eligibility": "1st and 2nd year, any department",
+    "process": "Online form, then interview",
+    "fee": "Free",
+    "form_link": "https://example.com/apply",
+    "facebook": "https://facebook.com/example",
+    "last_verified": "2026-12-21"
+  },
+  {
+    "name": "SAMPLE: DU Debating Club",
+    "tagline": "Weekly practice sessions and inter-university debates",
+    "category": "Debate",
+    "opens": "2027-01-05",
+    "deadline": "2027-01-25",
+    "eligibility": "All students",
+    "process": "Form, then speaking round",
+    "fee": "BDT 300 membership",
+    "form_link": "https://example.com/apply",
+    "facebook": "https://facebook.com/example",
+    "last_verified": "2026-12-21"
+  },
+  {
+    "name": "SAMPLE: DU Tech Society",
+    "tagline": "Coding sessions, hackathons and project teams",
+    "category": "Tech",
+    "opens": "2026-12-10",
+    "deadline": "2026-12-24",
+    "eligibility": "All departments",
+    "process": "Form only",
+    "fee": "Free",
+    "form_link": "https://example.com/apply",
+    "facebook": "https://facebook.com/example",
+    "last_verified": "2026-12-21"
+  },
+  {
+    "name": "SAMPLE: Past Cultural Club Recruitment (closed)",
+    "tagline": "Music, drama and annual cultural nights",
+    "category": "Cultural",
+    "opens": "2026-11-01",
+    "deadline": "2026-11-20",
+    "eligibility": "1st year only",
+    "process": "Audition",
+    "fee": "Free",
+    "form_link": "https://example.com/apply",
+    "facebook": "https://facebook.com/example",
+    "last_verified": "2026-11-10"
+  }
+]
